@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {makeLink}=require('./setup');
+const qrcode=require('./vendor/qrcode');
+const fake={ssid:'Demo 网 & +',password:'test+&=!%?#',broker:'192.168.1.100',port:8883,key:'testkey12345678901234567'};
+const url=new URL(makeLink(fake));
+assert.equal(url.origin,'http://10.0.0.1');assert.equal(url.pathname,'/index.html');
+assert.deepEqual(Object.fromEntries(url.searchParams),{ssid:fake.ssid,password:fake.password,auth:'3',hidden:'0',broker:fake.broker,port:'8883',apiKey:fake.key});
+for(const [field,value] of [['ssid',''],['password','123'],['broker','8.8.8.8'],['broker','192.168.1.999'],['port','65536'],['key','wrong']])assert.throws(()=>makeLink({...fake,[field]:value}),new RegExp(field));
+const qr=qrcode(0,'M');qr.addData(url.href,'Byte');qr.make();assert.ok(qr.getModuleCount()>21);
+console.log('PASS: exact QR URL schema; escaped synthetic SSID/password; rejected invalid values; local QR generated.');

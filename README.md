@@ -51,3 +51,13 @@ This beta targets a legacy 800 × 480, 4-bit panel protocol. Six independent col
 
 [MIT](LICENSE). Contributions and bug reports are welcome. This is an independent community project, not the manufacturer's official software.
 
+
+## 1.2 beta – Wi-Fi pairing and connection check / 配网设置
+
+For compatible K/R-button Wi-Fi displays, the new bilingual setup panel implements four practical steps: generate a local provisioning QR, enter pairing mode, connect your phone to the display hotspot, and scan/review/submit on the display's own configuration page. The QR uses the documented local setup form at `http://10.0.0.1/index.html` with SSID, password, WPA2 (`auth=3`), visible network (`hidden=0`), private IPv4 MQTT Broker, port and existing product key. Use **2.4 GHz Wi-Fi**, keep the original device parameters, and check the exact model's guide before using its K/R buttons. The setup link includes credentials: do not share, screenshot or upload it. Generate it on your own computer, scan with your own phone connected to the device hotspot, then clear it. No cloud API or third-party QR service is used; only the display's own page submits settings. The official guide is available at [Picksmart](https://www.picksmarten.com/operation-guide-of-wifi-electronic-nameplate).
+
+For local PC operation, select the active private network adapter, use its IP and port 8883 as Broker, and record the old Broker first. Use the existing product key. After pairing, find the new display IP/MAC via your authorized router's DHCP list, enter the device details and choose **Test connection (no screen refresh)**. This verifies the selected peer, its MQTT online identity and a matching battery reply without opening image port 3000 or sending a display command. A working connection is not proof of physical image refresh. The panel firmware is unchanged. QR content is a documented format, not a guarantee of other manufacturers/firmware. Actual hardware pairing must be verified.
+
+新增 4.2–4.5 配网流程：在本地输入目标 Wi-Fi、密码、MQTT 服务器、端口及原产品 Key，生成二维码；按对应型号的说明进入绑定模式；手机连接屏幕热点；扫码进入屏幕自己的配网页面，核对无误后亲自提交。支持已核实的 WPA2、非隐藏 2.4 GHz 网络格式，二维码包含敏感信息，不得转发。输入与二维码不上传、不持久化。测试连接只验证在线身份和电量回复，不发送图片、不打开图像端口。实体配网尚需验证。保留原配置，不恢复出厂。
+
+The bundled offline QR library is qrcode-generator 1.4.4 by Kazuhiko Arase, MIT (see `vendor/LICENSE-qrcode.txt`). There are no runtime npm dependencies. Run `node test-setup.js` for synthetic connection and API checks; `node test-qr.js` checks link escaping, constraints and QR creation. The browser test uses Chrome (or set `PAPERCAST_CHROME` to an installed Chromium path).
